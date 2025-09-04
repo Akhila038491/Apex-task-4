@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management - To-Do & Products</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: #f9f9f9;
+      color: #333;
+    }
+    header {
+      background: #4a90e2;
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+    }
+    main { max-width: 1000px; margin: auto; padding: 1rem; }
+
+    /* To-Do Section */
+    #todo-container, #product-container { margin-bottom: 2rem; }
+    input, select {
+      padding: 0.5rem;
+      margin: 0.25rem 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #357ab8; }
+    ul { list-style: none; padding: 0; }
+    li {
+      background: #fff;
+      margin: 0.25rem 0;
+      padding: 0.5rem;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    /* Product Section */
+    .filters { margin: 1rem 0; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .product {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .price { color: green; font-weight: bold; }
+    .rating { color: orange; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      header { font-size: 1.2rem; }
+      .filters { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Library Management System</h1>
+  </header>
+  <main>
+    <!-- ✅ To-Do List -->
+    <section id="todo-container">
+      <h2>To-Do List (Saved with Local Storage)</h2>
+      <input type="text" id="todo-input" placeholder="Enter a new task...">
+      <button onclick="addTask()">Add Task</button>
+      <ul id="todo-list"></ul>
+    </section>
+
+    <!-- ✅ Product Page -->
+    <section id="product-container">
+      <h2>Book Store - Filter & Sort</h2>
+      <div class="filters">
+        <select id="category-filter" onchange="renderProducts()">
+          <option value="all">All Categories</option>
+          <option value="science">Science</option>
+          <option value="history">History</option>
+          <option value="fiction">Fiction</option>
+        </select>
+        <select id="price-filter" onchange="renderProducts()">
+          <option value="all">All Prices</option>
+          <option value="low">Below ₹300</option>
+          <option value="mid">₹300 - ₹600</option>
+          <option value="high">Above ₹600</option>
+        </select>
+        <select id="sort-filter" onchange="renderProducts()">
+          <option value="default">Sort By</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="rating-desc">Rating: High → Low</option>
+        </select>
+      </div>
+      <div id="products" class="products"></div>
+    </section>
+  </main>
+
+  <script>
+    // ✅ To-Do with LocalStorage
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function addTask() {
+      const input = document.getElementById("todo-input");
+      if (input.value.trim() !== "") {
+        tasks.push(input.value.trim());
+        input.value = "";
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("todo-list");
+      list.innerHTML = "";
+      tasks.forEach((task, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span>${task}</span>
+          <button onclick="deleteTask(${i})">❌</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+    renderTasks();
+
+    // ✅ Product Filter & Sort
+    const products = [
+      { title: "Physics Basics", category: "science", price: 250, rating: 4.2 },
+      { title: "World History", category: "history", price: 500, rating: 4.7 },
+      { title: "Modern Fiction", category: "fiction", price: 350, rating: 3.9 },
+      { title: "Advanced Chemistry", category: "science", price: 700, rating: 4.8 },
+      { title: "Ancient Civilizations", category: "history", price: 280, rating: 4.1 },
+      { title: "Fantasy Tales", category: "fiction", price: 620, rating: 4.5 }
+    ];
+
+    function renderProducts() {
+      let filtered = [...products];
+
+      // Category filter
+      const cat = document.getElementById("category-filter").value;
+      if (cat !== "all") filtered = filtered.filter(p => p.category === cat);
+
+      // Price filter
+      const price = document.getElementById("price-filter").value;
+      if (price === "low") filtered = filtered.filter(p => p.price < 300);
+      else if (price === "mid") filtered = filtered.filter(p => p.price >= 300 && p.price <= 600);
+      else if (price === "high") filtered = filtered.filter(p => p.price > 600);
+
+      // Sorting
+      const sort = document.getElementById("sort-filter").value;
+      if (sort === "price-asc") filtered.sort((a,b) => a.price - b.price);
+      else if (sort === "price-desc") filtered.sort((a,b) => b.price - a.price);
+      else if (sort === "rating-desc") filtered.sort((a,b) => b.rating - a.rating);
+
+      // Render
+      const container = document.getElementById("products");
+      container.innerHTML = "";
+      filtered.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+          <h3>${p.title}</h3>
+          <p>Category: ${p.category}</p>
+          <p class="price">₹${p.price}</p>
+          <p class="rating">⭐ ${p.rating}</p>
+        `;
+        container.appendChild(div);
+      });
+    }
+    renderProducts();
+  </script>
+</body>
+</html>
